@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --ideal: #2ea44f;
+            --minimo: #d73a49;
+            --bg: #f8f9fa;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            padding: 15px; 
+            display: block; 
+        }
+
+        .container { 
+            background: white; 
+            width: 100%; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+        }
+        
+       
+        .header { 
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); 
+            color: white; 
+            padding: 30px 20px; 
+            text-align: center; 
+        }
+        .header h1 { margin: 0; font-size: 1.6rem; }
+
+    
+        .welcome-section { padding: 25px 20px; text-align: center; border-bottom: 1px solid #eee; }
+        .user-badge { 
+            display: inline-block; background: #e8f0fe; color: var(--primary); 
+            padding: 6px 16px; border-radius: 50px; font-weight: bold; font-size: 0.9rem; 
+        }
+        
+     
+        .tabs { display: flex; background: #f1f3f4; padding: 5px 5px 0; gap: 4px; }
+        .tab-button { 
+            padding: 14px 10px; cursor: pointer; border: none; background: none; 
+            font-weight: 600; color: #5f6368; flex: 1; border-radius: 12px 12px 0 0;
+            transition: 0.3s; font-size: 0.85rem;
+        }
+        .tab-button.active { background: white; color: var(--primary); }
+
+    
+        .tab-content { display: none; padding: 25px; width: 100%; }
+        .tab-content.active { display: block; }
+        
+        .concept-card { 
+            display: flex; align-items: flex-start; gap: 18px;
+            border: 1px solid #eef0f2; border-radius: 16px; padding: 20px; 
+            margin-bottom: 15px; background: #fff;
+            box-shadow: var(--card-shadow);
+            border-left: 6px solid var(--primary);
+        }
+        .concept-icon { font-size: 2.2rem; line-height: 1; }
+        .concept-text strong { color: #202124; font-size: 1.1rem; display: block; margin-bottom: 5px; }
+        .concept-text p { margin: 0; color: #5f6368; font-size: 0.95rem; line-height: 1.4; }
+
+      .chart-container { 
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            background-color: #3e3e3e;
+            border-radius: 15px;
+            position: relative;
+            aspect-ratio: 1 / 1; 
+        }
+        .legend-colors { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; font-size: 0.85rem; font-weight: 600; }
+        .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+        
+        .legend-icons-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 12px; margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 16px; 
+        }
+        .icon-item { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #444; font-size: 0.85rem; }
+        .icon-item span {font-size:1.2rem;}
+        .analysis-item { 
+            background: #fff; border: 1px solid #eee; border-left: 6px solid var(--primary); 
+            padding: 18px; margin-bottom: 15px; border-radius: 12px; 
+            box-shadow: var(--card-shadow); font-size: 0.95rem;
+                }
+        .texto-explicativo {
+            color: #5f6368;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 18px; 
+            text-align: justify; 
+        }
+        .titulo-seccion {
+            color: var(--primary);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+        .contenedor-centrado {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+        }
+            h3.subtitulo-pestaña {
+        color: var(--primary);
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 1.3rem;
+        font-weight: bold;
+    }
+.pregunta-desplegable summary {
+    color: #1a73e8; 
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    outline: none;
+    margin-bottom: 10px;
+    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+}
+
+.pregunta-desplegable summary::after {
+    content: "▶"; 
+    font-size: 1rem;
+    transition: transform 0.3s ease;
+    color: #1a73e8;
+}
+
+.pregunta-desplegable[open] summary::after {
+    transform: rotate(90deg);
+}
+
+.pregunta-desplegable summary::-webkit-details-marker {
+    display: none;
+}
+.lista-ejemplos {
+    margin-left: 45px;
+    margin-bottom: 18px;
+}
+
+.lista-ejemplos li {
+    color: #5f6368;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    text-align: justify;
+    list-style-type: disc;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header"><h1>PERFIL COGNITIVO</h1></div>
+
+        <div class="welcome-section">
+            <h2 style="margin: 10px 0; color: #202124;">Monica</h2>
+            <div class="user-badge">8695</div>
+        </div>
+
+        <div class="tabs" style="display: none;">
+            <button class="tab-button active" onclick="openTab(event, 'home')">🏠 INICIO</button>
+            <button class="tab-button" onclick="openTab(event, 'grafica')">📊 TU MAPA</button>
+            <button class="tab-button" onclick="openTab(event, 'estudiamos')">💡 PROPÓSITO</button>
+            <button class="tab-button" onclick="openTab(event, 'conclusiones')">📝 HALLAZGOS</button>
+        </div>
+
+        <div id="home" class="tab-content active">
+            <div style="text-align: center; padding: 20px 0;">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">¡Explora tu perfil!</h3>
+                <p style="color: #5f6368; font-size: 0.95rem;">Aquí puedes ver los resultados de las pruebas de habilidades cognitivas en las que participaste.</p>
+            </div>
+
+            <div style="display: grid; gap: 15px;">
+                <div class="concept-card" onclick="document.querySelectorAll('.tab-button')[1].click()" style="cursor: pointer; border-left-color: #34a853;">
+                    <div class="concept-icon">📊</div>
+                    <div class="concept-text">
+                        <strong>Mapa de habilidades cognitivas</strong>
+                        <p>Distribución visual de tus habilidades cognitivas.</p>
+                    </div>
+                </div>
+
+                <div class="concept-card" onclick="document.querySelectorAll('.tab-button')[2].click()" style="cursor: pointer; border-left-color: #fbbc05;">
+                    <div class="concept-icon">💡</div>
+                    <div class="concept-text">
+                        <strong>¿Qué evaluamos?</strong>
+                        <p>Áreas evaluadas y criterios considerados.</p>
+                    </div>
+                </div>
+
+                <div class="concept-card" onclick="document.querySelectorAll('.tab-button')[3].click()" style="cursor: pointer; border-left-color: #ea4335;">
+                    <div class="concept-icon">📝</div>
+                    <div class="concept-text">
+                        <strong>Interpretación</strong>
+                        <p>Descripción e interpretación de resultados.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+                                                                                
+        <div id="grafica" class="tab-content">
+                                <div class="contenedor-centrado">
+                
+                <h2 class="titulo-seccion">
+                    Mapa de habilidades cognitivas
+                </h2>
+                
+                <p class="texto-explicativo">
+                    En la prueba que realizamos se evaluaron cinco habilidades. El diagrama siguiente muestra tu nivel actual en cada una (línea verde) y lo compara con dos referencias: una de desempeño ideal (línea azul) y una de desempeño básico (línea amarilla), que permiten ubicar cómo se distribuyen tus recursos cognitivos.
+                </p>
+                
+                <p class="texto-explicativo">
+                    Cuanto más alejado del centro estés, mejor.
+                </p>
+            </div>
+            <div class="legend-colors">
+                <div><span class="dot" style="background:#f4d03f"></span> Umbral básico</div>
+                <div><span class="dot" style="background:#5dade2"></span> Nivel ideal</div>
+                <div><span class="dot" style="background:#90ee90"></span> Tus resultados</div>
+            </div>
+            <div class="chart-container"><canvas id="radarChart"></canvas></div>
+            <div class="legend-icons-grid">
+                <div class="icon-item"><span>🎯</span> Atención</div>
+                <div class="icon-item"><span>🕹️</span> Funciones Ejecutivas</div>
+                <div class="icon-item"><span>💾</span> Memoria</div>
+                <div class="icon-item"><span>🖐️</span> Psicomotricidad</div>
+                <div class="icon-item"><span>👁️</span> Percepción</div>
+            </div>
+        </div>
+                                                                           
+            <div id="estudiamos" class="tab-content">
+                <div class="contenedor-centrado">
+                <h2 class="titulo-seccion">
+                        acerca de la prueba
+                    </h2>
+                    </div>
+    
+    <h3 class="subtitulo-pestaña">¿Qué habilidades cognitivas se estudiaron en la prueba?</h3>
+                <div class="concept-card">
+                    <div class="concept-icon">🎯</div>
+                    <div class="concept-text"><strong>Atención</strong>Capacidad de mantener el foco en la partitura mientras se ignoran distracciones y se coordinan ambas manos.</div>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">💾</div>
+                    <div class="concept-text"><strong>Memoria</strong>Fundamental para retener secuencias rítmicas, estructuras melódicas y tocar sin necesidad de leer (memoria muscular y auditiva).</div>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">🕹️</div>
+                    <div class="concept-text"><strong>Funciones Ejecutivas</strong>La "torre de control": planificar el estudio, corregir errores en tiempo real y organizar el pensamiento para interpretar la obra.</div>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">👁️</div>
+                    <div class="concept-text"><strong>Percepción</strong>Capacidad para notar diferencias entre sonidos y reconocer movimientos de la música, como cuándo sube, baja o se mantiene, tanto en la partitura como en el teclado.</div>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">🖐️</div>
+                    <div class="concept-text"><strong>Psicomotricidad</strong>Independencia de los dedos, la fuerza controlada y la velocidad de reacción física ante el estímulo visual.</div>
+                </div>
+
+
+                <details class="pregunta-desplegable">
+                <summary class="subtitulo-pestaña">¿Qué relación tiene la prueba con el piano?</summary>
+                <p class="texto-explicativo">
+        Las habilidades musicales no existen. Las llamadas “habilidades musicales” en realidad son habilidades cognitivas (del cerebro) que el músico utiliza para tocar un instrumento.
+    </p>
+<p class="texto-explicativo">
+        La forma en que abordaste las pruebas nos dejan ver la forma en que abordarías el aprendizaje de piano ya que se usan las mismas habilidades mentales. 
+    </p>
+<p class="texto-explicativo">
+        No tendría sentido evaluar tus capacidades musicales si estás a punto de entrar a un curso para iniciar en la música. 
+    </p></details>
+
+
+     <details class="pregunta-desplegable">
+     <summary class="subtitulo-pestaña">¿Por qué hicimos pruebas?</summary>
+     <p class="texto-explicativo">
+       Para que saques el máximo provecho del curso de piano y evites sentirte estancado creyendo que “la música no es para ti” cuando la verdad es que te falta entrenamiento en algunas habilidades mentales.
+    </p>
+    <p class="texto-explicativo">
+       Imagina una mesa con varias bolsas pesadas colocadas alrededor. Si una bolsa está más cerca del centro que las demás, se produce un desbalance y la mesa se inclina. De la misma forma, cuando algunas habilidades cognitivas están más desarrolladas que otras, tu cerebro sufrirá sobrecarga en esas áreas.
+    </p></details>
+
+
+     <details class="pregunta-desplegable">
+     <summary class="subtitulo-pestaña">¿Se puede corregir la debilidad en esas áreas?</summary>
+     <p class="texto-explicativo">
+       Si te falta alguna habilidad mental no es que algo esté mal contigo; solo significa que no le has dedicado recursos para desarrollarla.
+    </p>
+    <p class="texto-explicativo">
+       Eso es precisamente lo que vamos a hacer con estos resultados. Agrupamos a todos los estudiantes con características parecidas para poder fortalecer las áreas que no han desarrollado.	
+    </p></details>
+
+
+     <details class="pregunta-desplegable">
+    <summary class="subtitulo-pestaña">¿Cómo se desarrollan esas habilidades?</summary>
+     <p class="texto-explicativo">
+      En las actividades que realizas fuera de la música ya usas ciertas habilidades mentales, mientras que otras casi no se activan; por eso se produce un desbalance.
+    </p>
+    <p class="texto-explicativo">
+      Por ejemplo, si solo trabajas con la mano cerrada, tu cerebro interpreta la mano como una estructura con apenas dos estados posibles: mano abierta y puño cerrado. Para tocar el piano, en cambio, el cerebro necesita reconocer al menos diez posiciones distintas en cada mano, no solo dos.
+    </p>
+     <p class="texto-explicativo">
+      Quien practica música fortalece y refina esas habilidades cognitivas; por eso se suele decir que la práctica musical mejora el desempeño en otras áreas.
+    </p>
+     </details>
+
+
+      <details class="pregunta-desplegable">
+          <summary class="subtitulo-pestaña">¿Qué tipo de evaluación es esta?</summary>
+<p class="texto-explicativo">
+      En los años que llevo enseñando música a personas individuales me he dado cuenta de que los obstáculos para aprender no se deben a incapacidad innata o a falta de talento sino a desbalance en habilidades cognitivas. 
+    </p>
+    <ul class="lista-ejemplos">
+    <li> Una persona puede poner mucha atención y luego no recordar nada. </li>
+ <li>Puede diferenciar fácilmente sonidos y figuras, pero no mantener la atención.</li>
+ <li>	Puede poner atención, recordar todo, identificar fácilmente sonidos y formas, tener buen autocontrol y, aun así, tener dificultades para colocar los dedos en posiciones especificas.</li>
+
+    </ul>
+    <p class="texto-explicativo">
+      Con base en esta experiencia, y considerando las limitaciones de tiempo y espacio, decidimos prepararte antes de entrar en el curso para que la experiencia sea más agradable. 
+    </p><p class="texto-explicativo">
+      Estos resultados se basan en mi experiencia enseñando de forma individual. No constituyen un diagnóstico clínico ni una evaluación profesional, sino una referencia práctica para organizar mejor tu proceso de aprendizaje.
+    </p>
+    </details>
+</div>
+
+
+                                                                    
+       <div id="conclusiones" class="tab-content">
+    <div class="contenedor-centrado">
+    <h2 class="titulo-seccion">Perfil y hallazgos</h2>
+    
+    <p class="texto-explicativo">
+        Según nuestras observaciones, a continuación, se presenta tu perfil actual y cómo cada área puede influir en tu proceso de aprendizaje.
+    </p>
+    
+    <p class="texto-explicativo">
+        A partir de este perfil, algunos estudiantes pueden iniciar directamente el curso de piano, mientras que otros realizarán <strong>precursos</strong> pensados para acompañar el desarrollo de las habilidades necesarias y asegurar un aprendizaje fluido y sin frustración.
+    </p>
+</div>
+    <h3 class="subtitulo-pestaña">Tu perfil</h3>
+    
+    <div class="analysis-list">
+        <ul><li style='margin-bottom: 25px; list-style: none;'><strong>Atención</strong><p style='margin-top: 10px;'>Observamos que tu percepción funciona con fluidez y no se satura, lo que te permite elegir en automático qué información es la importante. Como el piano te exige atender muchas cosas al mismo tiempo, esta capacidad ayuda a que todo se integre sin frenar tu ejecución. Es como un malabarista que mueve varias piezas con naturalidad y mantiene el control total de cada una.</p></li><li style='margin-bottom: 25px; list-style: none;'><strong>Funciones ejecutivas</strong><p style='margin-top: 10px;'>Logras organizar tus acciones, aunque no siempre de manera eficiente o anticipada. Puedes perder el orden cuando la tarea exige atender varios elementos al mismo tiempo. En ocasiones actúas de forma impulsiva o realizas acciones que no aportan a la actividad. Los cambios en las instrucciones pueden generar confusión momentánea, y la corrección de errores ocurre tarde o requiere darte cuenta de ellos de manera más consciente.</p></li><li style='margin-bottom: 25px; list-style: none;'><strong>Memoria</strong><p style='margin-top: 10px;'>Observamos que retienes la información con solidez y puedes recuperarla cuando la necesitas. Esto te permite avanzar con seguridad, sin sentir que debes comenzar de nuevo a cada momento. Es como escribir sobre piedra: el trazo permanece y sirve de base firme para lo que construyes después.</p></li><li style='margin-bottom: 25px; list-style: none;'><strong>Psicomotricidad</strong><p style='margin-top: 10px;'>Tu control corporal es funcional, pero presenta imprecisiones. Puedes realizar las acciones requeridas, aunque a veces recurres a movimientos más amplios de lo necesario o involucras partes del cuerpo que no aportan directamente a la tarea. La postura y la organización corporal son adecuadas, pero no siempre eficientes, y la coordinación entre ambas manos puede resultar irregular.</p></li><li style='margin-bottom: 25px; list-style: none;'><strong>Percepción</strong><p style='margin-top: 10px;'>Tu percepción es funcional, aunque irregular. Logras reconocer las diferencias más evidentes, aunque algunos matices y detalles pueden pasar desapercibidos. Tus sentidos funcionan adecuadamente, pero no siempre de forma integrada, por lo que uno puede depender de otro. En el piano, esto puede hacer que dependas demasiado de un solo sentido.</p></li></ul>
+    
+</div>
+</div>
+
+                                                                                       
+
+    <script>
+        function openTab(evt, tabName) {
+            // 1. Escondemos todos los contenidos
+            const tabcontent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabcontent.length; i++) { 
+                tabcontent[i].style.display = "none"; 
+            }
+            
+            // 2. Quitamos el estado "activo" de los botones
+            const tablinks = document.getElementsByClassName("tab-button");
+            for (let i = 0; i < tablinks.length; i++) { 
+                tablinks[i].classList.remove("active"); 
+            }
+
+            // 3. El interruptor del Menú
+            const tabsMenu = document.querySelector('.tabs');
+            tabsMenu.style.display = (tabName === 'home') ? "none" : "flex";
+
+            // 4. Mostramos la sección elegida
+            document.getElementById(tabName).style.display = "block";
+            
+            // 5. Marcamos el botón activo si existe el evento
+            if (evt) {
+                evt.currentTarget.classList.add("active");
+            }
+        }
+
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'radar',
+           data: {
+                labels: ['🎯', '🕹️', '💾', '🖐️', '👁️'],
+                datasets: [
+                    { 
+                        label: 'Tus resultados', 
+                        data: [20.0, 12.0, 22.0, 7.0, 13.0], 
+                        borderColor: '#90ee90', 
+                        borderWidth: 4, 
+                        fill: false, 
+                        pointRadius: 0 
+                    },
+                    { 
+                        label: 'Nivel ideal', 
+                        data: [15, 15, 15, 15, 15], 
+                        borderColor: '#5dade2', 
+                        borderWidth: 3, 
+                        fill: false, 
+                        pointRadius: 0 
+                    },
+                    { 
+                        label: 'Umbral básico', 
+                        data: [5, 5, 5, 5, 5], 
+                        borderColor: '#f4d03f', 
+                        borderWidth: 3, 
+                        fill: false, 
+                        pointRadius: 0 
+                    }
+                ]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false, 
+                plugins: { 
+                    legend: { display: false } 
+                },
+                scales: { 
+                    r: { 
+                        min: 0, 
+                        max: 22, 
+                        beginAtZero: true,
+                        angleLines: { color: '#3e3e3e' },
+                        grid: { color: '#3e3e3e' },
+                        pointLabels: { 
+                            font: { size: 25 }, 
+                            color: '#ffffff',
+                            padding: 0
+                        },
+                        ticks: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
